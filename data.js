@@ -1,5 +1,6 @@
-// DỮ LIỆU MẪU KHỐI 12 (80 HỌC SINH: 12A1: 26, 12A2: 27, 12A3: 27) - NĂM HỌC 2026-2027
-// Giáo viên có thể sửa trực tiếp danh sách trên giao diện web hoặc cập nhật file này trên GitHub.
+// DỮ LIỆU CHÍNH THỨC KHỐI 12 (80 HỌC SINH: 12A1: 26, 12A2: 27, 12A3: 27) - NĂM HỌC 2026-2027
+// Đã chia sẵn 4 Tổ rõ ràng cho từng lớp và lọc bỏ thông tin nhạy cảm (SĐT, CCCD, địa chỉ).
+// Đầy đủ quy ước Điểm thưởng (+) và Điểm trừ (-) bám sát Sáng kiến kinh nghiệm.
 
 const APP_CONFIG = {
   schoolName: "Trường Phổ thông Năng khiếu Thể thao Đồng Nai",
@@ -7,2242 +8,1165 @@ const APP_CONFIG = {
   currentWeek: "Tuần 12 (16/11 – 21/11/2026)",
   baseScore: 100,
   warningThreshold: 80,
-  adminPin: "1234", // Mã PIN mặc định cho GVCN / Ban Cán sự (nên đổi khi triển khai thật)
+  gvcnPin: "1234",      // Mã PIN Giáo viên chủ nhiệm (toàn quyền cả 3 lớp)
+  leaderPin: "1111",    // Mã PIN Tổ trưởng (chấm điểm cho đúng tổ viên của tổ mình)
   classes: ["12A1", "12A2", "12A3"]
 };
 
 const SCORE_RULES = {
-  bonus: [
-    { id: "b_cc", pillar: "Nghỉ học", label: "Chuyên cần đủ 100% số tiết tuần", points: 5 },
-    { id: "b_nq_tot", pillar: "Nội quy", label: "Thực hiện tốt nội quy, đồng phục, trực nhật", points: 3 },
-    { id: "b_nq_chuoi", pillar: "Nội quy", label: "Thưởng chuỗi 3 tuần liên tiếp không vi phạm", points: 5 },
-    { id: "b_ht_pb", pillar: "Học tập", label: "Tích cực phát biểu xây dựng bài", points: 2 },
-    { id: "b_ht_gioi", pillar: "Học tập", label: "Đạt điểm kiểm tra >= 8,0", points: 3 },
-    { id: "b_ht_kem", pillar: "Học tập", label: "Hỗ trợ, gửi bài ôn TN THPT cho bạn đi tập huấn", points: 5 }
+  "bonus": [
+    {
+      "id": "b_ngoan",
+      "pillar": "Nội quy",
+      "label": "Ngoan ngoãn, lễ phép, chấp hành tốt nội quy lớp",
+      "points": 1
+    },
+    {
+      "id": "b_diem89",
+      "pillar": "Học tập",
+      "label": "Đạt điểm kiểm tra / trả bài 8,0 – 9,5 điểm",
+      "points": 1
+    },
+    {
+      "id": "b_diem10",
+      "pillar": "Học tập",
+      "label": "Đạt điểm 10 kiểm tra / trả bài",
+      "points": 2
+    },
+    {
+      "id": "b_phatbieu",
+      "pillar": "Học tập",
+      "label": "Tích cực phát biểu xây dựng bài",
+      "points": 2
+    },
+    {
+      "id": "b_dongphuc",
+      "pillar": "Nội quy",
+      "label": "Thực hiện tốt đồng phục, đeo thẻ HS, trực nhật sạch đẹp",
+      "points": 2
+    },
+    {
+      "id": "b_viectot",
+      "pillar": "Nội quy",
+      "label": "Nhặt được của rơi, làm việc tốt, giữ kỷ luật tốt",
+      "points": 3
+    },
+    {
+      "id": "b_chuyencan",
+      "pillar": "Nghỉ học",
+      "label": "Đi học chuyên cần đủ 100% số tiết trong tuần",
+      "points": 5
+    },
+    {
+      "id": "b_chuoi3tuan",
+      "pillar": "Nội quy",
+      "label": "Thưởng chuỗi 3 tuần liên tiếp không vi phạm nội quy",
+      "points": 5
+    },
+    {
+      "id": "b_kemban",
+      "pillar": "Học tập",
+      "label": "Soạn bài, hỗ trợ bạn VĐV mới đi tập huấn / thi đấu về",
+      "points": 5
+    }
   ],
-  penalty: [
-    { id: "p_tre", pillar: "Nghỉ học", label: "Đi học trễ", points: 3 },
-    { id: "p_kp", pillar: "Nghỉ học", label: "Nghỉ học không phép / Bỏ tiết", points: 10 },
-    { id: "p_p_nhieu", pillar: "Nghỉ học", label: "Nghỉ có phép quá 2 buổi/tuần", points: 1 },
-    { id: "p_nq_nhe", pillar: "Nội quy", label: "Lỗi nội quy nhẹ (đồng phục, quên thẻ, trực nhật muộn)", points: 2 },
-    { id: "p_nq_nang", pillar: "Nội quy", label: "Lỗi nội quy nặng (điện thoại, mất trật tự, vô lễ)", points: 5 },
-    { id: "p_ht_bt", pillar: "Học tập", label: "Không làm bài tập về nhà / không ghi chép bài", points: 3 }
+  "penalty": [
+    {
+      "id": "p_phepnhieu",
+      "pillar": "Nghỉ học",
+      "label": "Nghỉ học có phép quá 2 buổi trong tuần",
+      "points": 1
+    },
+    {
+      "id": "p_nq_nhe",
+      "pillar": "Nội quy",
+      "label": "Lỗi nội quy nhẹ (sai đồng phục, quên thẻ HS, trực nhật muộn)",
+      "points": 2
+    },
+    {
+      "id": "p_khongbt",
+      "pillar": "Học tập",
+      "label": "Không làm bài tập về nhà / không ghi chép bài",
+      "points": 2
+    },
+    {
+      "id": "p_ditre",
+      "pillar": "Nghỉ học",
+      "label": "Đi học trễ giờ",
+      "points": 3
+    },
+    {
+      "id": "p_mattrattu",
+      "pillar": "Nội quy",
+      "label": "Nói chuyện riêng, mất trật tự trong giờ học",
+      "points": 3
+    },
+    {
+      "id": "p_nq_nang",
+      "pillar": "Nội quy",
+      "label": "Lỗi nội quy nặng (dùng điện thoại trong giờ, vô lễ)",
+      "points": 5
+    },
+    {
+      "id": "p_diemkem",
+      "pillar": "Học tập",
+      "label": "Điểm kiểm tra yếu kém do chủ quan / không chuẩn bị bài",
+      "points": 5
+    },
+    {
+      "id": "p_khongphep",
+      "pillar": "Nghỉ học",
+      "label": "Nghỉ học không phép / Bỏ tiết",
+      "points": 10
+    },
+    {
+      "id": "p_taipham",
+      "pillar": "Nội quy",
+      "label": "Vi phạm nội quy nghiêm trọng / tái phạm nhiều lần",
+      "points": 10
+    }
   ]
 };
 
 const INITIAL_STUDENTS = [
   {
     "id": "12A1-01",
-    "name": "Trần Thị Cường",
+    "name": "Điểu Hoài An",
+    "gender": "Nam",
     "className": "12A1",
     "team": 1,
-    "sport": "Bơi lội",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-02",
-    "name": "Huỳnh Ngọc Hương",
+    "name": "Trần Dương Quỳnh An",
+    "gender": "Nữ",
     "className": "12A1",
-    "team": 2,
-    "sport": "Võ thuật",
+    "team": 1,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-03",
-    "name": "Đặng Tuấn My",
+    "name": "Nguyễn Hoàng Công Anh",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 3,
-    "sport": "Bắn cung",
+    "team": 1,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-04",
-    "name": "Ngô Quốc Phúc",
+    "name": "Nguyễn Phúc Thiên Ân",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 4,
-    "sport": "Bóng rổ",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "team": 1,
+    "sport": "Bóng đá (tự do)",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-05",
-    "name": "Trần Phương Tiến",
+    "name": "Lê Quốc Bảo",
+    "gender": "Nam",
     "className": "12A1",
     "team": 1,
-    "sport": "Bơi lội",
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-06",
-    "name": "Huỳnh Hoàng Bình",
+    "name": "Phạm Gia Bảo",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 2,
-    "sport": "Võ thuật",
+    "team": 1,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-07",
-    "name": "Đặng Anh Huy",
+    "name": "Nguyễn Công Cường",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 3,
-    "sport": "Bắn cung",
+    "team": 1,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A1-08",
-    "name": "Ngô Thị Minh",
+    "name": "Nguyễn Viết Dũng",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 4,
-    "sport": "Bóng rổ",
+    "team": 2,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-09",
-    "name": "Trần Ngọc Phong",
+    "name": "Phạm Trần Thanh Hằng",
+    "gender": "Nữ",
     "className": "12A1",
-    "team": 1,
-    "sport": "Bơi lội",
+    "team": 2,
+    "sport": "Bắn súng NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-10",
-    "name": "Huỳnh Tuấn Thư",
+    "name": "Nguyễn Trần Tuấn Hiệp",
+    "gender": "Nam",
     "className": "12A1",
     "team": 2,
-    "sport": "Võ thuật",
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-11",
-    "name": "Đặng Quốc An",
+    "name": "Lê Công Hiếu",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 3,
-    "sport": "Bắn cung",
+    "team": 2,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-12",
-    "name": "Ngô Phương Hiếu",
+    "name": "Nguyễn Khánh Hoà",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 4,
-    "sport": "Bóng rổ",
+    "team": 2,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-13",
-    "name": "Trần Hoàng Mai",
+    "name": "Đào Duy Hoàng",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 1,
-    "sport": "Bơi lội",
+    "team": 2,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-14",
-    "name": "Huỳnh Anh Phát",
+    "name": "Nguyễn Tấn Khoa",
+    "gender": "Nam",
     "className": "12A1",
     "team": 2,
-    "sport": "Võ thuật",
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A1-15",
-    "name": "Đặng Thị Thịnh",
+    "name": "Chướng Quân Kiệt",
+    "gender": "Nam",
     "className": "12A1",
     "team": 3,
-    "sport": "Bắn cung",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "sport": "Bóng đá TT",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-16",
-    "name": "Ngô Ngọc Vy",
+    "name": "Lương Anh Kiệt",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 4,
-    "sport": "Bóng rổ",
+    "team": 3,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-17",
-    "name": "Trần Tuấn Hào",
+    "name": "Nông Thị Thúy Na",
+    "gender": "Nữ",
     "className": "12A1",
-    "team": 1,
-    "sport": "Bơi lội",
+    "team": 3,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-18",
-    "name": "Huỳnh Quốc Long",
+    "name": "Trịnh Quốc Nam",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 2,
-    "sport": "Võ thuật",
+    "team": 3,
+    "sport": "Boxing TT-Tự do",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-19",
-    "name": "Đặng Phương Oanh",
+    "name": "Hoàng Phi Phi",
+    "gender": "Nam",
     "className": "12A1",
     "team": 3,
-    "sport": "Bắn cung",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-20",
-    "name": "Ngô Hoàng Thảo",
+    "name": "Lại Quỳnh Quyên",
+    "gender": "Nữ",
     "className": "12A1",
-    "team": 4,
-    "sport": "Bóng rổ",
+    "team": 3,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-21",
-    "name": "Trần Anh Vinh",
+    "name": "Phan Huỳnh Tấn Sang",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 1,
-    "sport": "Bơi lội",
+    "team": 4,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-22",
-    "name": "Huỳnh Thị Hải",
+    "name": "Nông Văn Tiến",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 2,
-    "sport": "Võ thuật",
-    "attendance": "unexcused",
+    "team": 4,
+    "sport": "Bóng đá (Tự do)",
+    "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 1,
-    "trainingDays": 0,
     "bonus": 0,
-    "penalty": 22,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "18/11/2026 07:20",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nghỉ học",
-        "desc": "Nghỉ học không phép buổi sáng",
-        "delta": -10
-      },
-      {
-        "time": "19/11/2026 10:15",
-        "by": "Tổ trưởng",
-        "pillar": "Nội quy",
-        "desc": "Dùng điện thoại trong giờ & quên thẻ HS",
-        "delta": -12
-      }
-    ]
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A1-23",
-    "name": "Đặng Ngọc Linh",
+    "name": "Vũ Thanh Tùng",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 3,
-    "sport": "Bắn cung",
+    "team": 4,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-24",
-    "name": "Ngô Tuấn Nhi",
+    "name": "Nguyễn Quang Vinh",
+    "gender": "Nam",
     "className": "12A1",
     "team": 4,
-    "sport": "Bóng rổ",
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-25",
-    "name": "Trần Quốc Tân",
+    "name": "Nguyễn Minh Vũ",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 1,
-    "sport": "Bơi lội",
+    "team": 4,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A1-26",
-    "name": "Huỳnh Phương Uyên",
+    "name": "Phạm Trần Duy Vũ",
+    "gender": "Nam",
     "className": "12A1",
-    "team": 2,
-    "sport": "Võ thuật",
+    "team": 4,
+    "sport": "Bóng đá TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-01",
-    "name": "Lý Quốc An",
+    "name": "Phạm Gia Anh",
+    "gender": "Nam",
     "className": "12A2",
     "team": 1,
-    "sport": "Võ thuật",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-02",
-    "name": "Phạm Phương Hiếu",
+    "name": "Vũ Phúc Thiên Ân",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 2,
-    "sport": "Bắn cung",
+    "team": 1,
+    "sport": "Cầu mây NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-03",
-    "name": "Vũ Hoàng Mai",
+    "name": "Hoàng Thị Ngọc Bích",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 3,
-    "sport": "Bóng rổ",
+    "team": 1,
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-04",
-    "name": "Đỗ Anh Phát",
+    "name": "Nguyễn Ngọc Bảo Châu",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 4,
-    "sport": "Bơi lội",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "team": 1,
+    "sport": "VHNT",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-05",
-    "name": "Lý Thị Thịnh",
+    "name": "Lê Tiến Đạt",
+    "gender": "Nam",
     "className": "12A2",
     "team": 1,
-    "sport": "Võ thuật",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-06",
-    "name": "Phạm Ngọc Vy",
+    "name": "Lý Thành Đạt",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 2,
-    "sport": "Bắn cung",
+    "team": 1,
+    "sport": "Taekwondo",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-07",
-    "name": "Vũ Tuấn Hào",
+    "name": "Nguyễn Thành Đạt",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 3,
-    "sport": "Bóng rổ",
+    "team": 1,
+    "sport": "Cử tạ NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A2-08",
-    "name": "Đỗ Quốc Long",
+    "name": "Trương Nguyễn Minh Đức",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 4,
-    "sport": "Bơi lội",
+    "team": 2,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-09",
-    "name": "Lý Phương Oanh",
+    "name": "Trần Hồng Hạnh",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 1,
-    "sport": "Võ thuật",
-    "attendance": "excused",
+    "team": 2,
+    "sport": "Cầu lông NK",
+    "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 1,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
     "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "17/11/2026 07:15",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Nghỉ có phép (gia đình xin phép)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-10",
-    "name": "Phạm Hoàng Thảo",
+    "name": "Nguyễn Gia Hùng",
+    "gender": "Nam",
     "className": "12A2",
     "team": 2,
-    "sport": "Bắn cung",
+    "sport": "Cử tạ NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-11",
-    "name": "Vũ Anh Vinh",
+    "name": "Thái Hoàng Huy Khang",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 3,
-    "sport": "Bóng rổ",
+    "team": 2,
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-12",
-    "name": "Đỗ Thị Hải",
+    "name": "Nguyễn Hoàng Mai",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 4,
-    "sport": "Bơi lội",
+    "team": 2,
+    "sport": "Bóng Bàn TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-13",
-    "name": "Lý Ngọc Linh",
+    "name": "Hoàng Bảo Ngọc",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 1,
-    "sport": "Võ thuật",
+    "team": 2,
+    "sport": "Cầu Mây TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-14",
-    "name": "Phạm Tuấn Nhi",
+    "name": "Phạm Minh Quang",
+    "gender": "Nam",
     "className": "12A2",
     "team": 2,
-    "sport": "Bắn cung",
+    "sport": "Cử Tạ NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A2-15",
-    "name": "Vũ Quốc Tân",
+    "name": "Nguyễn Ngọc Sòn",
+    "gender": "Nữ",
     "className": "12A2",
     "team": 3,
-    "sport": "Bóng rổ",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "sport": "VHNT",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-16",
-    "name": "Đỗ Phương Uyên",
+    "name": "Huỳnh Tấn Tài",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 4,
-    "sport": "Bơi lội",
+    "team": 3,
+    "sport": "Cầu Lông TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-17",
-    "name": "Lý Hoàng Hà",
+    "name": "Võ Duy Thịnh",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 1,
-    "sport": "Võ thuật",
+    "team": 3,
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-18",
-    "name": "Phạm Anh Lam",
+    "name": "Trương Thị Bảo Thy",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 2,
-    "sport": "Bắn cung",
+    "team": 3,
+    "sport": "Taekwondo NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-19",
-    "name": "Vũ Thị Nhân",
+    "name": "Nguyễn Lâm Thanh Tiến",
+    "gender": "Nam",
     "className": "12A2",
     "team": 3,
-    "sport": "Bóng rổ",
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-20",
-    "name": "Đỗ Ngọc Tâm",
+    "name": "Bùi Thị Huyền Trang",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 4,
-    "sport": "Bơi lội",
+    "team": 3,
+    "sport": "Cử tạ NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-21",
-    "name": "Lý Tuấn Tú",
+    "name": "Lê Phương Trang",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 1,
-    "sport": "Võ thuật",
+    "team": 3,
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-22",
-    "name": "Phạm Quốc Giang",
+    "name": "Nguyễn Hoàng Bảo Trân",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 2,
-    "sport": "Bắn cung",
-    "attendance": "unexcused",
+    "team": 4,
+    "sport": "Cầu Mây TT",
+    "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 1,
-    "trainingDays": 0,
     "bonus": 0,
-    "penalty": 22,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "18/11/2026 07:20",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nghỉ học",
-        "desc": "Nghỉ học không phép buổi sáng",
-        "delta": -10
-      },
-      {
-        "time": "19/11/2026 10:15",
-        "by": "Tổ trưởng",
-        "pillar": "Nội quy",
-        "desc": "Dùng điện thoại trong giờ & quên thẻ HS",
-        "delta": -12
-      }
-    ]
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A2-23",
-    "name": "Vũ Phương Kiên",
+    "name": "Nguyễn Lý Huyền Trân",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 3,
-    "sport": "Bóng rổ",
+    "team": 4,
+    "sport": "Vovinam NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-24",
-    "name": "Đỗ Hoàng Ngọc",
+    "name": "Đỗ Thanh Trúc",
+    "gender": "Nữ",
     "className": "12A2",
     "team": 4,
-    "sport": "Bơi lội",
+    "sport": "Bóng Bàn TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-25",
-    "name": "Lý Anh Sơn",
+    "name": "Đoàn Duy Vinh",
+    "gender": "Nam",
     "className": "12A2",
-    "team": 1,
-    "sport": "Võ thuật",
+    "team": 4,
+    "sport": "Taekwondo NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-26",
-    "name": "Phạm Thị Trung",
+    "name": "Nguyễn Lan Vy",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 2,
-    "sport": "Bắn cung",
+    "team": 4,
+    "sport": "Cầu Mây TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A2-27",
-    "name": "Vũ Ngọc Dương",
+    "name": "Nguyễn Thị Hải Yến",
+    "gender": "Nữ",
     "className": "12A2",
-    "team": 3,
-    "sport": "Bóng rổ",
+    "team": 4,
+    "sport": "Cử tạ NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-01",
-    "name": "Nguyễn Văn Giang",
+    "name": "Nguyễn Hoài An",
+    "gender": "Nam",
     "className": "12A3",
     "team": 1,
-    "sport": "Cử tạ",
+    "sport": "Điền kinh TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-02",
-    "name": "Hoàng Thanh Kiên",
+    "name": "Nguyễn Hoàng Gia Bảo",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 2,
-    "sport": "Điền kinh",
+    "team": 1,
+    "sport": "Karate TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-03",
-    "name": "Võ Thùy Ngọc",
+    "name": "Nguyễn Thế Dương",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 3,
-    "sport": "Bóng đá",
+    "team": 1,
+    "sport": "Bơi lặn TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-04",
-    "name": "Hồ Gia Sơn",
+    "name": "Nguyễn Đức Hiếu",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 4,
-    "sport": "Cầu lông",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "team": 1,
+    "sport": "Judo TT",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-05",
-    "name": "Nguyễn Khánh Trung",
+    "name": "Điểu Quang Huy",
+    "gender": "Nam",
     "className": "12A3",
     "team": 1,
-    "sport": "Cử tạ",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-06",
-    "name": "Hoàng Minh Dương",
+    "name": "Phạm Quốc Khánh",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 2,
-    "sport": "Điền kinh",
+    "team": 1,
+    "sport": "Điền kinh TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-07",
-    "name": "Võ Đức Khoa",
+    "name": "Trần Phạm Tú Minh",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 3,
-    "sport": "Bóng đá",
+    "team": 1,
+    "sport": "Bơi lội TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A3-08",
-    "name": "Hồ Văn Nga",
+    "name": "Phạm Thanh Nam",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 4,
-    "sport": "Cầu lông",
+    "team": 2,
+    "sport": "Bơi lội TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-09",
-    "name": "Nguyễn Thanh Quỳnh",
+    "name": "Trần Mãnh Nhân",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 1,
-    "sport": "Cử tạ",
-    "attendance": "excused",
+    "team": 2,
+    "sport": "Xe đạp TT",
+    "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 1,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
     "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "17/11/2026 07:15",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Nghỉ có phép (gia đình xin phép)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-10",
-    "name": "Hoàng Thùy Trí",
+    "name": "Bạch Ngọc Quỳnh Như",
+    "gender": "Nữ",
     "className": "12A3",
     "team": 2,
-    "sport": "Điền kinh",
+    "sport": "Karate TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-11",
-    "name": "Võ Gia Dũng",
+    "name": "Trần Bùi Hoàng Phúc",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 3,
-    "sport": "Bóng đá",
+    "team": 2,
+    "sport": "Judo TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-12",
-    "name": "Hồ Khánh Khang",
+    "name": "Lâm Ngọc Quân",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 4,
-    "sport": "Cầu lông",
+    "team": 2,
+    "sport": "VCT TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-13",
-    "name": "Nguyễn Minh Nam",
+    "name": "Phạm Trần Ngọc Quý",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 1,
-    "sport": "Cử tạ",
+    "team": 2,
+    "sport": "Judo TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-14",
-    "name": "Hoàng Đức Quân",
+    "name": "Chắng Quang Quyền",
+    "gender": "Nam",
     "className": "12A3",
     "team": 2,
-    "sport": "Điền kinh",
+    "sport": "Karate TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 2,
-    "penalty": 3,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "17/11/2026 07:08",
-        "by": "Tổ trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Đi học trễ 8 phút",
-        "delta": -3
-      },
-      {
-        "time": "19/11/2026 14:20",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài",
-        "delta": 2
-      }
-    ]
+    "bonus": 0,
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A3-15",
-    "name": "Võ Văn Trang",
+    "name": "Vũ Thị Như Quỳnh",
+    "gender": "Nữ",
     "className": "12A3",
     "team": 3,
-    "sport": "Bóng đá",
-    "attendance": "training",
-    "needMaterials": true,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 3,
+    "sport": "Karate TT",
+    "attendance": "present",
+    "needMaterials": false,
     "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "16/11/2026 07:30",
-        "by": "GVCN",
-        "pillar": "Nghỉ học",
-        "desc": "Vắng tập huấn giải trẻ quốc gia (có QĐ - miễn trừ)",
-        "delta": 0
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-16",
-    "name": "Hồ Thanh Cường",
+    "name": "Nguyễn Thành Tài",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 4,
-    "sport": "Cầu lông",
+    "team": 3,
+    "sport": "Karate TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-17",
-    "name": "Nguyễn Thùy Hương",
+    "name": "Tạ Hoàng Thành",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 1,
-    "sport": "Cử tạ",
+    "team": 3,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-18",
-    "name": "Hoàng Gia My",
+    "name": "Lê Nguyễn Thanh Thảo",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 2,
-    "sport": "Điền kinh",
+    "team": 3,
+    "sport": "Judo TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-19",
-    "name": "Võ Khánh Phúc",
+    "name": "Điểu Thị Vân Thi",
+    "gender": "Nữ",
     "className": "12A3",
     "team": 3,
-    "sport": "Bóng đá",
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-20",
-    "name": "Hồ Minh Tiến",
+    "name": "Điểu Thụy Anh Thùy",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 4,
-    "sport": "Cầu lông",
+    "team": 3,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-21",
-    "name": "Nguyễn Đức Bình",
+    "name": "Nguyễn Thị Minh Thư",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 1,
-    "sport": "Cử tạ",
+    "team": 3,
+    "sport": "Judo TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-22",
-    "name": "Hoàng Văn Huy",
+    "name": "Nguyễn Hoài Trung",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 2,
-    "sport": "Điền kinh",
-    "attendance": "unexcused",
+    "team": 4,
+    "sport": "Judo TT",
+    "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 1,
-    "trainingDays": 0,
     "bonus": 0,
-    "penalty": 22,
-    "streak": 0,
-    "logs": [
-      {
-        "time": "18/11/2026 07:20",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nghỉ học",
-        "desc": "Nghỉ học không phép buổi sáng",
-        "delta": -10
-      },
-      {
-        "time": "19/11/2026 10:15",
-        "by": "Tổ trưởng",
-        "pillar": "Nội quy",
-        "desc": "Dùng điện thoại trong giờ & quên thẻ HS",
-        "delta": -12
-      }
-    ]
+    "penalty": 0,
+    "logs": []
   },
   {
     "id": "12A3-23",
-    "name": "Võ Thanh Minh",
+    "name": "Phan Tuấn Trường",
+    "gender": "Nam",
     "className": "12A3",
-    "team": 3,
-    "sport": "Bóng đá",
+    "team": 4,
+    "sport": "Điền kinh TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-24",
-    "name": "Hồ Thùy Phong",
+    "name": "Trần Nhật Trường",
+    "gender": "Nam",
     "className": "12A3",
     "team": 4,
-    "sport": "Cầu lông",
+    "sport": "Judo TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 3,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-25",
-    "name": "Nguyễn Gia Thư",
+    "name": "Lê Thị Thanh Tuyền",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 1,
-    "sport": "Cử tạ",
+    "team": 4,
+    "sport": "Bơi TT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 10,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "18/11/2026 11:30",
-        "by": "GVCN",
-        "pillar": "Học tập",
-        "desc": "Hỗ trợ soạn bài ôn TN THPT cho bạn đi tập huấn",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-26",
-    "name": "Hoàng Khánh An",
+    "name": "Bùi Phạm Minh Vy",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 2,
-    "sport": "Điền kinh",
+    "team": 4,
+    "sport": "VHNT",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 5,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "20/11/2026 16:45",
-        "by": "Lớp trưởng",
-        "pillar": "Nghỉ học",
-        "desc": "Chuyên cần đủ 100% số tiết trong tuần",
-        "delta": 5
-      }
-    ]
+    "logs": []
   },
   {
     "id": "12A3-27",
-    "name": "Võ Minh Hiếu",
+    "name": "Nguyễn Ngọc Thảo Vy",
+    "gender": "Nữ",
     "className": "12A3",
-    "team": 3,
-    "sport": "Bóng đá",
+    "team": 4,
+    "sport": "Karate NK",
     "attendance": "present",
     "needMaterials": false,
-    "absentExcused": 0,
-    "absentUnexcused": 0,
-    "trainingDays": 0,
-    "bonus": 8,
+    "bonus": 0,
     "penalty": 0,
-    "streak": 1,
-    "logs": [
-      {
-        "time": "19/11/2026 09:40",
-        "by": "Tổ trưởng",
-        "pillar": "Học tập",
-        "desc": "Phát biểu xây dựng bài (+2) & Điểm kiểm tra >= 8,0 (+3)",
-        "delta": 5
-      },
-      {
-        "time": "20/11/2026 11:15",
-        "by": "Lớp phó Kỷ luật",
-        "pillar": "Nội quy",
-        "desc": "Chấp hành tốt đồng phục, trực nhật sạch đẹp",
-        "delta": 3
-      }
-    ]
+    "logs": []
   }
 ];

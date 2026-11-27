@@ -23,9 +23,11 @@
         <option value="Tuần 14 (30/11 – 05/12/2026)">Tuần 14 (30/11 – 05/12/2026)</option>
       </select>
       <button id="btnTheme" class="btn btn-outline" title="Chế độ trình chiếu Tivi">🌙 Chế độ Tivi</button>
-      <button id="btnAuth" class="btn btn-primary">🔐 Đăng nhập GVCN / Cán sự</button>
+      <button id="btnAuth" class="btn btn-primary">🔐 Đăng nhập Chấm điểm</button>
     </div>
   </header>
+
+  <div id="roleBanner" class="role-banner" style="display:none;"></div>
 
   <nav class="nav-bar">
     <div class="class-tabs">
@@ -36,8 +38,10 @@
     </div>
     <div class="view-tabs">
       <button class="view-btn active" data-view="dashboard">📊 Bảng thi đua</button>
-      <button class="view-btn" data-view="lookup">🔎 Tra cứu PH & HLV</button>
-      <button class="view-btn" data-view="audit">🕒 Lịch sử chấm điểm</button>
+      <button class="view-btn" data-view="teams">👥 Sơ đồ chia Tổ</button>
+      <button class="view-btn" data-view="rules">📋 Quy ước Thưởng – Trừ</button>
+      <button class="view-btn" data-view="lookup">🔎 Tra cứu PH &amp; HLV</button>
+      <button class="view-btn" data-view="audit">🕒 Lịch sử chấm</button>
     </div>
   </nav>
 
@@ -52,7 +56,7 @@
         </div>
         <div class="kpi-card kpi-blue">
           <span class="kpi-label">Điểm TB thi đua</span>
-          <strong id="kpiAvg" class="kpi-value">103.5</strong>
+          <strong id="kpiAvg" class="kpi-value">100.0</strong>
           <span class="kpi-sub">Tự động = 100 + Thưởng − Trừ</span>
         </div>
         <div class="kpi-card kpi-green">
@@ -110,7 +114,7 @@
           <div class="toolbar-right">
             <button id="btnExportCSV" class="btn btn-success">📥 Xuất Excel (CSV)</button>
             <button id="btnExportJSON" class="btn btn-outline">💾 Xuất data.js (GitHub)</button>
-            <button id="btnResetDemo" class="btn btn-danger-outline admin-only" style="display:none;">↺ Khôi phục mẫu</button>
+            <button id="btnResetDemo" class="btn btn-danger-outline gvcn-only" style="display:none;">↺ Đặt lại tuần mới</button>
           </div>
         </div>
 
@@ -121,13 +125,13 @@
                 <th>Mã HS</th>
                 <th>Họ và tên</th>
                 <th>Lớp / Tổ</th>
-                <th>Môn thể thao</th>
+                <th>Bộ môn</th>
                 <th>Quản lý nghỉ học</th>
                 <th>Thưởng (+)</th>
                 <th>Trừ (−)</th>
                 <th>Tổng điểm</th>
                 <th>Xếp loại tuần</th>
-                <th class="admin-only" style="display:none;">Chấm điểm</th>
+                <th class="can-grade-col" style="display:none;">Chấm điểm</th>
               </tr>
             </thead>
             <tbody id="studentTableBody"></tbody>
@@ -136,11 +140,50 @@
       </div>
     </section>
 
-    <!-- VIEW 2: PARENT & COACH LOOKUP -->
+    <!-- VIEW 2: TEAMS BREAKDOWN -->
+    <section id="view-teams" class="view-section">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 id="teamsViewTitle">👥 Danh sách chia 4 Tổ (Chọn lớp phía trên để xem chi tiết từng lớp)</h3>
+          <span class="badge badge-info">Tổ trưởng đăng nhập để chấm trực tiếp từng tổ viên</span>
+        </div>
+        <div id="teamsGrid" class="teams-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RULES REFERENCE -->
+    <section id="view-rules" class="view-section">
+      <div class="rules-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 style="color:#1e8449;">➕ Quy ước ĐIỂM THƯỞNG (Thực hiện tốt)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Trụ cột</th><th>Nội dung khen thưởng</th><th>Mức điểm</th></tr></thead>
+              <tbody id="rulesBonusBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 style="color:#c0392b;">➖ Quy ước ĐIỂM TRỪ (Vi phạm)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Trụ cột</th><th>Nội dung vi phạm</th><th>Mức điểm</th></tr></thead>
+              <tbody id="rulesPenaltyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PARENT & COACH LOOKUP -->
     <section id="view-lookup" class="view-section">
       <div class="panel lookup-panel">
         <h2>🔎 Cổng tra cứu dành cho Phụ huynh &amp; Huấn luyện viên</h2>
-        <p class="muted">Nhập mã học sinh (ví dụ: <strong>12A1-01</strong>, <strong>12A1-22</strong>, <strong>12A2-04</strong>) để xem chi tiết chuyên cần, điểm thưởng, điểm trừ và cờ nhắc bài ôn thi TN THPT.</p>
+        <p class="muted">Nhập mã học sinh (ví dụ: <strong>12A1-01</strong>, <strong>12A2-01</strong>, <strong>12A3-01</strong>) để xem chi tiết chuyên cần, điểm thưởng, điểm trừ và cờ nhắc bài ôn thi TN THPT.</p>
         <div class="lookup-box">
           <input type="text" id="lookupCode" class="input-control" placeholder="Nhập mã học sinh (VD: 12A1-01)..." />
           <button id="btnLookup" class="btn btn-primary">Tra cứu ngay</button>
@@ -149,12 +192,12 @@
       </div>
     </section>
 
-    <!-- VIEW 3: AUDIT LOG -->
+    <!-- VIEW 5: AUDIT LOG -->
     <section id="view-audit" class="view-section">
       <div class="panel">
         <div class="panel-header">
           <h3>🕒 Nhật ký chấm điểm &amp; Lưu vết minh bạch (Audit Trail)</h3>
-          <span class="badge badge-info">Ghi nhận người nhập, thời gian &amp; lý do</span>
+          <span class="badge badge-info">Ghi nhận GVCN / Tổ trưởng, thời gian &amp; lý do chi tiết</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -175,9 +218,56 @@
     </section>
   </main>
 
-  <!-- MODAL: CHẤM ĐIỂM & QUẢN LÝ NGHỈ HỌC -->
-  <div id="scoreModal" class="modal">
+  <!-- MODAL 1: ĐĂNG NHẬP PHÂN QUYỀN (GVCN HOẶC TỔ TRƯỞNG) -->
+  <div id="authModal" class="modal">
     <div class="modal-content">
+      <div class="modal-header">
+        <h3>🔐 Đăng nhập quyền Chấm điểm</h3>
+        <button class="close-btn" id="closeAuthModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Chọn vai trò đăng nhập:</label>
+          <select id="authRole" class="select-control full-width">
+            <option value="leader">👤 Tổ trưởng (Chấm cho tổ viên của tổ mình)</option>
+            <option value="gvcn">🎓 Giáo viên chủ nhiệm (Toàn quyền cả 3 lớp)</option>
+          </select>
+        </div>
+        <div id="leaderScopeBox" class="form-row">
+          <div class="form-group">
+            <label>Chọn Lớp:</label>
+            <select id="authClass" class="select-control full-width">
+              <option value="12A1">Lớp 12A1 (26 HS)</option>
+              <option value="12A2">Lớp 12A2 (27 HS)</option>
+              <option value="12A3">Lớp 12A3 (27 HS)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Chọn Tổ phụ trách:</label>
+            <select id="authTeam" class="select-control full-width">
+              <option value="1">Tổ 1</option>
+              <option value="2">Tổ 2</option>
+              <option value="3">Tổ 3</option>
+              <option value="4">Tổ 4</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nhập mã PIN xác thực:</label>
+          <input type="password" id="authPin" class="input-control full-width" placeholder="Tổ trưởng: 1111 | GVCN: 1234" />
+          <p class="muted" style="margin-top:4px;font-size:12px;">Gợi ý mặc định: Tổ trưởng dùng PIN <strong>1111</strong>, GVCN dùng PIN <strong>1234</strong> (có thể đổi trong tệp <code>data.js</code>).</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnConfirmLogin" class="btn btn-primary">Xác nhận đăng nhập</button>
+        <button id="btnCancelAuth" class="btn btn-outline">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHẤM ĐIỂM ĐA MỤC (CHECKBOX THƯỞNG / TRỪ + QUẢN LÝ NGHỈ HỌC) -->
+  <div id="scoreModal" class="modal">
+    <div class="modal-content modal-lg">
       <div class="modal-header">
         <h3 id="modalTitle">Chấm điểm thi đua</h3>
         <button class="close-btn" id="closeModal">&times;</button>
@@ -185,7 +275,7 @@
       <div class="modal-body">
         <input type="hidden" id="modalStudentId" />
         <div class="form-group">
-          <label>1. Trạng thái chuyên cần / Quản lý nghỉ học:</label>
+          <label>1. Trạng thái chuyên cần / Quản lý việc nghỉ học:</label>
           <select id="modalAttendance" class="select-control full-width">
             <option value="present">✅ Có mặt đầy đủ</option>
             <option value="training">🏅 Vắng tập huấn / thi đấu có QĐ (Miễn trừ &amp; Bật cờ gửi bài TN THPT)</option>
@@ -193,32 +283,32 @@
             <option value="unexcused">❌ Nghỉ học không phép / Bỏ tiết</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>2. Chọn nhanh mục Điểm thưởng (+) hoặc Điểm trừ (−):</label>
-          <select id="modalRuleSelect" class="select-control full-width"></select>
+
+        <div class="checklist-grid">
+          <div class="checklist-box bonus-box">
+            <h4>➕ Tích chọn ĐIỂM THƯỞNG (Thực hiện tốt)</h4>
+            <div id="bonusChecklist" class="checklist-items"></div>
+          </div>
+          <div class="checklist-box penalty-box">
+            <h4>➖ Tích chọn ĐIỂM TRỪ (Vi phạm)</h4>
+            <div id="penaltyChecklist" class="checklist-items"></div>
+          </div>
         </div>
+
         <div class="form-row">
           <div class="form-group">
-            <label>Hoặc nhập điểm tùy chỉnh (+ thưởng / - trừ):</label>
-            <input type="number" id="modalCustomDelta" class="input-control full-width" placeholder="VD: 5 hoặc -3" />
+            <label>Điểm cộng/trừ thêm tùy chỉnh (nếu có):</label>
+            <input type="number" id="modalCustomDelta" class="input-control full-width" placeholder="VD: 2 hoặc -4" />
           </div>
           <div class="form-group">
-            <label>Người thực hiện:</label>
-            <select id="modalActor" class="select-control full-width">
-              <option value="GVCN">Giáo viên chủ nhiệm</option>
-              <option value="Lớp trưởng">Lớp trưởng</option>
-              <option value="Lớp phó Kỷ luật">Lớp phó Kỷ luật</option>
-              <option value="Tổ trưởng">Tổ trưởng</option>
-            </select>
+            <label>Ghi chú / Lý do cụ thể (VD: Môn Toán, Tiết 2):</label>
+            <input type="text" id="modalNote" class="input-control full-width" placeholder="Nhập ghi chú thêm nếu cần..." />
           </div>
-        </div>
-        <div class="form-group">
-          <label>Ghi chú / Lý do cụ thể:</label>
-          <input type="text" id="modalNote" class="input-control full-width" placeholder="VD: Phát biểu xây dựng bài Toán / Đi trễ 5 phút..." />
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btnSaveScore" class="btn btn-primary">💾 Lưu cập nhật</button>
+        <span id="modalPreviewDelta" class="muted" style="margin-right:auto;font-weight:700;">Chưa chọn mục cộng/trừ nào</span>
+        <button id="btnSaveScore" class="btn btn-primary">💾 Lưu chấm điểm</button>
         <button id="btnCancelModal" class="btn btn-outline">Đóng</button>
       </div>
     </div>
